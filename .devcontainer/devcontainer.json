@@ -1,0 +1,17 @@
+{
+    "name": "TensorRT-C++",
+    "build": {
+        "dockerfile": "Dockerfile"
+    },
+    "customizations": {
+        "vscode": {
+            "extensions": [
+                "ms-vscode.cpptools",
+                "github.copilot-chat"
+            ]
+        }
+    },
+    "hostRequirements": {
+        "gpu": true
+    }
+}
