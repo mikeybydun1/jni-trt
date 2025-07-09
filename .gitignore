@@ -1,5 +1,8 @@
 .vscode/
-generated/*
+generated/
+OLD/
 *.class
 *.o
 *.so
+*.plan
+trt_c_api
