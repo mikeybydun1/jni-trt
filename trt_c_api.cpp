@@ -81,6 +81,22 @@ TrtContext::~TrtContext() {
     if (outputGPU) cudaFree(outputGPU);
 }
 
+
+TrtContext* create_trt_context(
+    const std::string& enginePath, int maxBatchSize, int width, int height, 
+    const char* inputName, const char* outputName
+) {
+    return new TrtContext(enginePath, maxBatchSize, width, height, inputName, outputName);
+}
+
+
+void delete_trt_context(TrtContext *ctx) {
+    if (ctx) {
+        delete ctx;
+    }
+}
+
+
 float run_inference(TrtContext *ctx, float *inputHost, float *outputHost, int batchSize) {
     assert(batchSize <= ctx->maxBatchSize && "Batch size exceeds maximum allowed size");
 

@@ -36,15 +36,9 @@ struct TrtContext {
 TrtContext* create_trt_context(
     const std::string& enginePath, int maxBatchSize=32, int width=400, int height=400, 
     const char* inputName="x", const char* outputName="output"
-) {
-    return new TrtContext(enginePath, maxBatchSize, width, height, inputName, outputName);
-}
+);
 
-void delete_trt_context(TrtContext *ctx) {
-    if (ctx) {
-        delete ctx;
-    }
-}
+void delete_trt_context(TrtContext *ctx);
 
 float run_inference(TrtContext *ctx, float *inputHost, float *outputHost, int batchSize);
 #endif // TRT_C_API_H
