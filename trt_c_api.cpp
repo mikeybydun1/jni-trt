@@ -127,7 +127,7 @@ int main() {
     
     float *inputHost, *outputHost;
     int sample_elements = BATCH * trtContext->width * trtContext->height;
-    int sample_bytes = sample_elements * sizeof(float);
+    // int sample_bytes = sample_elements * sizeof(float);
     // cudaMallocHost(&inputHost, sample_bytes);
     // cudaMallocHost(&outputHost, sample_bytes);
     inputHost = new float[sample_elements];
@@ -141,7 +141,7 @@ int main() {
     // Run several iterations of inference
     int iterations=500;
     auto ts = std::chrono::high_resolution_clock::now();
-
+    
     float res;
     for(int i=0; i<iterations; i++) {
         // Copy input to device TODO change to Async

@@ -5,8 +5,7 @@ public class Main {
     }
 
     public static void main(String[] args)  throws Exception {
-        TRTRun trtRun = new TRTRun();
-        trtRun.loadModelPlan("model.plan");
+        TRTRun trtRun = new TRTRun("model.plan");
         float result = trtRun.runModel();
         System.out.println("Model output: " + result); 
         trtRun = null;

@@ -1,14 +1,22 @@
 public class TRTRun {
     private long nativeTrtContext;
 
-    public native void loadModelPlan(String fname);  // TODO make private; call from constructor
-    public native void freeModelPlan();  // TODO make private; call from destructor
-    public native float runModel();
+    private static native long loadModelPlanNative(String fname);
+    private static native float runModelNative(long trt_context);
+    private static native void freeModelPlanNative(long trt_context);
+
+    public TRTRun(String fname) {
+        nativeTrtContext = loadModelPlanNative(fname);
+    }
+
+    public float runModel() {
+        return runModelNative(nativeTrtContext);
+    }
 
     @Override
     protected void finalize() throws Throwable {
         if (nativeTrtContext != 0) {
-            freeModelPlan();
+            freeModelPlanNative(nativeTrtContext);
         }
         super.finalize();
     }
