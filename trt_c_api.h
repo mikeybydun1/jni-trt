@@ -18,27 +18,39 @@ struct TrtContext {
     nvinfer1::IExecutionContext *context = nullptr;
     cudaStream_t stream = nullptr;
 
-    int maxBatchSize;
+    std::string input2d_name;
+    std::string input3d_name;
+    std::string output_name;
+
     int width, height;
-    float *inputGPU = nullptr; 
-    float *outputGPU = nullptr;
-    std::string inputName;
-    std::string outputName;
+    int intput3d_max_batch_size;
+    int output_dim3_size;
+
+    float *input2d_GPU = nullptr; 
+    float *input3d_GPU = nullptr; 
+    float *output_GPU = nullptr;
+    
 
     TrtContext(
-        const std::string& enginePath, int maxBatchSize=32, int width=400, int height=400, 
-        const char* inputName="x", const char* outputName="output"
+        const std::string& engine_path, 
+        const char* input2d_name="input2d", const char* input3d_name="input3d",
+        const char* output_name="output",
+        int width=400, int height=400, int intput3d_max_batch_size=32, int output_dim3_size=12
     );
 
     ~TrtContext();
 };
 
 TrtContext* create_trt_context(
-    const std::string& enginePath, int maxBatchSize=32, int width=400, int height=400, 
-    const char* inputName="x", const char* outputName="output"
+        const std::string& engine_path, 
+        const char* input2d_name="input2d", const char* input3d_name="input3d",
+        const char* output_name="output",
+        int width=400, int height=400, int intput3d_max_batch_size=32, int output_dim3_size=12
 );
 
 void delete_trt_context(TrtContext *ctx);
 
-float run_inference(TrtContext *ctx, float *inputHost, float *outputHost, int batchSize);
+float run_inference(TrtContext *ctx, float *input2d_host, float* input3d_host, 
+    float *output_host, int input3d_batch_size
+);
 #endif // TRT_C_API_H

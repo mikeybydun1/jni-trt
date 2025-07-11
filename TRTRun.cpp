@@ -32,7 +32,12 @@ JNIEXPORT jlong JNICALL Java_TRTRun_loadModelPlanNative(JNIEnv *env, jclass cls,
 
     // Load the TensorRT model plan from the specified file
     std::cout << "Loading model plan from: " << modelPath << std::endl;
-    TrtContext *ctx = create_trt_context(modelPath, 32, 400, 400, "x", "output");
+    TrtContext *ctx = create_trt_context(
+        modelPath, 
+        "input2d", "input3d",
+        "output",
+        400, 400, 32, 12);
+
     std::cout << "TRTTun.cpp: loadModelPlan: &ctx: " << std::hex << ctx << std::endl;
     assert(ctx != nullptr && "Failed to create TrtContext");
     
