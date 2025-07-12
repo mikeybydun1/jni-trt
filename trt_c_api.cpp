@@ -106,7 +106,7 @@ void delete_trt_context(TrtContext *ctx) {
 }
 
 
-float run_inference(
+void run_inference(
     TrtContext *ctx, float *input2d_host, float* input3d_host, 
     float *output_host, int input3d_batch_size
 ) {
@@ -134,23 +134,33 @@ float run_inference(
     
     // Wait for inference to complete
     assertCuda( cudaStreamSynchronize(ctx->stream) );
-    
-    return output_host[0];  // Return first output value for demonstration
 }
 
 int main() {
     const std::string enginePath = "model_2p.plan";
 
     const int BATCH = 4;
-    TrtContext *trtContext = new TrtContext(enginePath);
+    TrtContext *trtContext = create_trt_context(
+        enginePath,
+        "input2d", "input3d",
+        "output",
+        400, 400,
+        32, // max input3d batch size
+        12  // output dim3 size
+    );
     
     int input2d_elements = trtContext->width * trtContext->height;
     int input3d_elements = BATCH * trtContext->width * trtContext->height;
     int output_elements = trtContext->width * trtContext->height * trtContext->output_dim3_size;
 
-    float *input2d = new float[input2d_elements];
-    float *input3d = new float[input3d_elements];
-    float *output = new float[output_elements];
+    // float *input2d = new float[input2d_elements];
+    // float *input3d = new float[input3d_elements];
+    // float *output = new float[output_elements];
+
+    float *input2d, *input3d, *output;
+    assertCuda( cudaMallocHost(&input2d, input2d_elements * sizeof(float)) );
+    assertCuda( cudaMallocHost(&input3d, input3d_elements * sizeof(float)) );
+    assertCuda( cudaMallocHost(&output, output_elements * sizeof(float)) ); 
 
     // Initialize inputs to 1s
     for(int i=0; i<input2d_elements; i++)
@@ -159,28 +169,28 @@ int main() {
     for(int i=0; i<input3d_elements; i++)
         input3d[i] = 1.0f;
     
-    
     // Run several iterations of inference
     int iterations=500;
     auto ts = std::chrono::high_resolution_clock::now();
 
-    float res;
     for(int i=0; i<iterations; i++) {
         // Copy input to device TODO change to Async
         input2d[0] = i;  // Change input for each iteration to see different outputs
-        res = run_inference(trtContext, input2d, input3d, output, BATCH);
+        run_inference(trtContext, input2d, input3d, output, BATCH);
     }
     
     long long ela = std::chrono::duration_cast<std::chrono::microseconds>(
         std::chrono::high_resolution_clock::now() - ts
     ).count();
 
-    std::cout << "First output float: " << res << std::endl;
+    std::cout << "First output float: " << output[0] << std::endl;
     std::cout << "Time taken for " << iterations << " iterations: " << ela/1000 << " ms" << std::endl;
     std::cout << "Iters/second: " << (iterations * 1000000.0 / ela) << std::endl;
     std::cout << "Samples/second: " << BATCH * (iterations * 1000000.0 / ela) << std::endl;
 
     delete trtContext;
-
+    assertCuda( cudaFreeHost(input2d) );
+    assertCuda( cudaFreeHost(input3d) );
+    assertCuda( cudaFreeHost(output) );
     return 0;
 }

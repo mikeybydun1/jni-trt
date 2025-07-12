@@ -50,7 +50,7 @@ TrtContext* create_trt_context(
 
 void delete_trt_context(TrtContext *ctx);
 
-float run_inference(TrtContext *ctx, float *input2d_host, float* input3d_host, 
+void run_inference(TrtContext *ctx, float *input2d_host, float* input3d_host, 
     float *output_host, int input3d_batch_size
 );
 #endif // TRT_C_API_H

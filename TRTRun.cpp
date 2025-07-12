@@ -15,7 +15,10 @@ JNIEXPORT jlong JNICALL Java_TRTRun_loadModelPlanNative(JNIEnv *env, jclass cls,
         modelPath, 
         "input2d", "input3d",
         "output",
-        400, 400, 32, 12);
+        400, 400,
+        32, // max input3d batch size
+        12  // output dim3 size
+    );
 
     std::cout << "TRTTun.cpp: loadModelPlan: &ctx: " << std::hex << ctx << std::endl;
     assert(ctx != nullptr && "Failed to create TrtContext");
@@ -40,13 +43,44 @@ JNIEXPORT void JNICALL Java_TRTRun_freeModelPlanNative(JNIEnv *env, jclass cls, 
   }
 
 
-JNIEXPORT jfloat JNICALL Java_TRTRun_runModelNative(JNIEnv *env, jclass cls, jlong nativeTrtContext) {
-    std::cout << "runModel called" << std::endl;
-
+JNIEXPORT jfloat JNICALL Java_TRTRun_runModelNative(
+    JNIEnv *env, jclass cls, jlong nativeTrtContext,
+    jfloatArray jinput2d, jfloatArray jinput3d, jint jinput3d_batch_size
+) {
     // Retrieve the TrtContext pointer from the Java object
     TrtContext *ctx = reinterpret_cast<TrtContext*>(static_cast<intptr_t>(nativeTrtContext));
     assert(ctx != nullptr && "TrtContext is null");
-    std::cout << "TRTTun.cpp: runModel: &ctx: " << std::hex << ctx << std::endl;
 
-    return 0.0f; 
+    // Get the input arrays from Java
+    float *input2d_host = env->GetFloatArrayElements(jinput2d, nullptr);
+    float *input3d_host = env->GetFloatArrayElements(jinput3d, nullptr);
+    int input2d_length = env->GetArrayLength(jinput2d);
+    int input3d_length = env->GetArrayLength(jinput3d);
+
+    // Validate inputs
+    assert(input2d_length == ctx->width * ctx->height && "Input2D array size mismatch");
+    assert(input3d_length == jinput3d_batch_size * ctx->width * ctx->height
+        && "Input3D array size mismatch");
+    assert(input2d_host != nullptr && "Failed to get input2d array elements");
+    assert(input3d_host != nullptr && "Failed to get input3d array elements");
+
+    // Prepare output array
+    int output_elements = ctx->width * ctx->height * ctx->output_dim3_size;
+    jfloatArray joutput = env->NewFloatArray(output_elements);
+    assert(joutput != nullptr && "Failed to create output array");
+
+    jfloat *output_host = env->GetFloatArrayElements(joutput, nullptr);
+    assert(output_host != nullptr && "Failed to get output array elements");
+
+    // Run inference
+    run_inference(ctx, input2d_host, input3d_host, output_host, jinput3d_batch_size);
+    float output_value = output_host[0];
+
+    // Release handle on float arrays to allow garbage collection
+    env->ReleaseFloatArrayElements(jinput2d, input2d_host, 0);
+    env->ReleaseFloatArrayElements(jinput3d, input3d_host, 0);
+    env->ReleaseFloatArrayElements(joutput, output_host, 0);
+
+    // std::cout << "Inference completed. Result: " << output_host[0] << std::endl;
+    return output_value;
 }
