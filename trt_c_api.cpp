@@ -168,7 +168,7 @@ int main() {
 
     for(int i=0; i<input3d_elements; i++)
         input3d[i] = 1.0f;
-    
+
     // Run several iterations of inference
     int iterations=500;
     auto ts = std::chrono::high_resolution_clock::now();
