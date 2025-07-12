@@ -35,4 +35,5 @@ clean:
 	rm -f generated/*.h
 	rm -f generated/*.class
 	rm -f *.o *.so
+	rm -f trt_c_api
 .PHONY: clean
