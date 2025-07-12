@@ -23,7 +23,7 @@ public class Main {
         // Run the model multiple times to test performance
         // measure time for 500 iterations
         int iterations = 500;
-        float result = 0.0f;
+        float result[] = {};
         long ts = System.nanoTime();
         for (int i = 0; i < iterations; i++) {
             input2d[0] = i;
@@ -31,7 +31,7 @@ public class Main {
         }
         ts = System.nanoTime() - ts;
 
-        System.out.println("Model output: " + result);
+        System.out.println("Model output: " + result[0]);
         System.out.printf("Time taken for %d iterations: %.3f ms\n",  iterations, ts / 1000000.0);
         System.out.printf("Iters/second: %.3f\n", iterations * 1000000000.0 / ts);
         System.out.printf("Samples/second: %.3f\n",

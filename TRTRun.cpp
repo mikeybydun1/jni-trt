@@ -43,7 +43,7 @@ JNIEXPORT void JNICALL Java_TRTRun_freeModelPlanNative(JNIEnv *env, jclass cls, 
   }
 
 
-JNIEXPORT jfloat JNICALL Java_TRTRun_runModelNative(
+JNIEXPORT jfloatArray JNICALL Java_TRTRun_runModelNative(
     JNIEnv *env, jclass cls, jlong nativeTrtContext,
     jfloatArray jinput2d, jfloatArray jinput3d, jint jinput3d_batch_size
 ) {
@@ -74,7 +74,6 @@ JNIEXPORT jfloat JNICALL Java_TRTRun_runModelNative(
 
     // Run inference
     run_inference(ctx, input2d_host, input3d_host, output_host, jinput3d_batch_size);
-    float output_value = output_host[0];
 
     // Release handle on float arrays to allow garbage collection
     env->ReleaseFloatArrayElements(jinput2d, input2d_host, 0);
@@ -82,5 +81,5 @@ JNIEXPORT jfloat JNICALL Java_TRTRun_runModelNative(
     env->ReleaseFloatArrayElements(joutput, output_host, 0);
 
     // std::cout << "Inference completed. Result: " << output_host[0] << std::endl;
-    return output_value;
+    return joutput;
 }
