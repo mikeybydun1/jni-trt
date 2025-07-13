@@ -1,9 +1,4 @@
 public class Main {
-    static {
-        // System.loadLibrary("nvinfer");
-        System.loadLibrary("TRTRun");
-    }
-
     public static void main(String[] args)  throws Exception {
         TRTRun trtRun = new TRTRun("model_2p.plan", 32, 12);
 

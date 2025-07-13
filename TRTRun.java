@@ -1,4 +1,8 @@
 public class TRTRun {
+    static {
+        // System.loadLibrary("nvinfer");
+        System.loadLibrary("TRTRun");
+    }
     private long nativeTrtContext;
 
     private static native long loadModelPlanNative(
