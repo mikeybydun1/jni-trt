@@ -28,7 +28,7 @@ Main.class: Main.java TRTRun.class
 	$(JAVAC) Main.java
 	
 libTRTRun.so: TRTRun.o trt_c_api.o
-	$(CXX) $(CXXFLAGS) $(LDFLAGS) -o $@ TRTRun.o trt_c_api.o -L /usr/local/cuda/lib64 -lcudart_static
+	$(CXX) $(CXXFLAGS) $(LDFLAGS) -o $@ TRTRun.o trt_c_api.o -L /usr/local/cuda/lib64 -lcudart_static -lnvinfer
 
 clean:
 	rm -f *.class
