@@ -1,14 +1,16 @@
 public class TRTRun {
     private long nativeTrtContext;
 
-    private static native long loadModelPlanNative(String fname);
+    private static native long loadModelPlanNative(
+        String fname, int input3d_max_batch_size, int output_dim3
+    );
     private static native float[] runModelNative(
         long trt_context, float[] input2d, float[] input3d, int input3d_batch_size
     );
     private static native void freeModelPlanNative(long trt_context);
 
-    public TRTRun(String fname) {
-        nativeTrtContext = loadModelPlanNative(fname);
+    public TRTRun(String fname, int input3d_max_batch_size, int output_dim3) {
+        nativeTrtContext = loadModelPlanNative(fname, input3d_max_batch_size, output_dim3);
     }
 
     public float[] runModel(float[] input2d, float[] input3d, int input3d_batch_size) {

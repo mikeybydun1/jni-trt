@@ -4,7 +4,9 @@
 #include "trt_c_api.h"
 
 
-JNIEXPORT jlong JNICALL Java_TRTRun_loadModelPlanNative(JNIEnv *env, jclass cls, jstring fname) {
+JNIEXPORT jlong JNICALL Java_TRTRun_loadModelPlanNative(
+    JNIEnv *env, jclass cls, jstring fname, jint input3d_max_batch_size, jint output_dim3_size
+) {
     const char *c_modelPath = env->GetStringUTFChars(fname, nullptr);
     std::string modelPath(c_modelPath);
     env->ReleaseStringUTFChars(fname, c_modelPath);
@@ -16,8 +18,8 @@ JNIEXPORT jlong JNICALL Java_TRTRun_loadModelPlanNative(JNIEnv *env, jclass cls,
         "input2d", "input3d",
         "output",
         400, 400,
-        32, // max input3d batch size
-        12  // output dim3 size
+        input3d_max_batch_size, // max input3d batch size
+        output_dim3_size  // output dim3 size
     );
 
     std::cout << "TRTTun.cpp: loadModelPlan: &ctx: " << std::hex << ctx << std::endl;

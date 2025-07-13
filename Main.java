@@ -5,7 +5,7 @@ public class Main {
     }
 
     public static void main(String[] args)  throws Exception {
-        TRTRun trtRun = new TRTRun("model_2p.plan");
+        TRTRun trtRun = new TRTRun("model_2p.plan", 32, 12);
 
         int input3d_batch_size = 4;
         float input3d[] = new float[input3d_batch_size * 400 * 400];
