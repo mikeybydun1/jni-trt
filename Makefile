@@ -28,7 +28,7 @@ libTRTRun.so: TRTRun.o trt_c_api.o
 	$(CXX) $(CXXFLAGS) -o $@ TRTRun.o trt_c_api.o $(LDFLAGS) -shared
 
 jtensorrt.jar: org/jtensorrt/Main.class org/jtensorrt/TRTRun.class
-	jar -c -e org.jtensorrt.Main -f jtensorrt.jar org/jtensorrt/*.class libTRTRun.so trt_c_api
+	jar -c -e org.jtensorrt.Main -f jtensorrt.jar org/jtensorrt/* libTRTRun.so trt_c_api
 
 install: libTRTRun.so jtensorrt.jar
 	@echo "Installing library to /usr/java/packages/lib"
