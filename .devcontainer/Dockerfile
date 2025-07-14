@@ -7,6 +7,7 @@ RUN apt-get update \
         openjdk-21-jdk \
         gdb \
         file \
+        maven \
     && apt clean \
     && rm -rf /var/lib/apt/lists/*
 
