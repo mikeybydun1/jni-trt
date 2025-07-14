@@ -18,22 +18,22 @@ trt_c_api.o: trt_c_api.cpp trt_c_api.h
 trt_c_api: trt_c_api.o
 	$(CXX) $(CXXFLAGS) -o $@ trt_c_api.o -L /usr/local/cuda/lib64 -lcudart_static -lnvinfer
 
-TRTRun.class generated/TRTRun.h: TRTRun.java
-	$(JAVAC) TRTRun.java -h generated/
+TRTRun.class generated/org_jtensorrt_TRTRun.h: org/jtensorrt/TRTRun.java
+	$(JAVAC) org/jtensorrt/TRTRun.java -h generated/
 
-TRTRun.o: TRTRun.cpp generated/TRTRun.h
+TRTRun.o: TRTRun.cpp generated/org_jtensorrt_TRTRun.h
 	$(CXX) $(CXXFLAGS) -c TRTRun.cpp
 
-Main.class: Main.java TRTRun.class
-	$(JAVAC) Main.java
+Main.class: org/jtensorrt/Main.java TRTRun.class
+	$(JAVAC) org/jtensorrt/Main.java
 	
 libTRTRun.so: TRTRun.o trt_c_api.o
 	$(CXX) $(CXXFLAGS) $(LDFLAGS) -o $@ TRTRun.o trt_c_api.o -L /usr/local/cuda/lib64 -lcudart_static -lnvinfer
 
 clean:
-	rm -f *.class
-	rm -f generated/*.h
-	rm -f generated/*.class
+	find . -name "*.class" -delete
+	rm -f generated/*
 	rm -f *.o *.so
 	rm -f trt_c_api
+	echo $(objects)
 .PHONY: clean

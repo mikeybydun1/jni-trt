@@ -1,10 +1,10 @@
 #include <iostream>
 #include <string>
-#include "generated/TRTRun.h"
+#include "generated/org_jtensorrt_TRTRun.h"
 #include "trt_c_api.h"
 
 
-JNIEXPORT jlong JNICALL Java_TRTRun_loadModelPlanNative(
+JNIEXPORT jlong JNICALL Java_org_jtensorrt_TRTRun_loadModelPlanNative(
     JNIEnv *env, jclass cls, jstring fname, jint input3d_max_batch_size, jint output_dim3_size
 ) {
     const char *c_modelPath = env->GetStringUTFChars(fname, nullptr);
@@ -31,7 +31,7 @@ JNIEXPORT jlong JNICALL Java_TRTRun_loadModelPlanNative(
     return java_long_trtctx_ptr;
 }
 
-JNIEXPORT void JNICALL Java_TRTRun_freeModelPlanNative(JNIEnv *env, jclass cls, jlong nativeTrtContext) {
+JNIEXPORT void JNICALL Java_org_jtensorrt_TRTRun_freeModelPlanNative(JNIEnv *env, jclass cls, jlong nativeTrtContext) {
     std::cout << "Freeing model plan" << std::endl;
     
     // Retrieve the TrtContext pointer from the Java object
@@ -45,7 +45,7 @@ JNIEXPORT void JNICALL Java_TRTRun_freeModelPlanNative(JNIEnv *env, jclass cls, 
   }
 
 
-JNIEXPORT jfloatArray JNICALL Java_TRTRun_runModelNative(
+JNIEXPORT jfloatArray JNICALL Java_org_jtensorrt_TRTRun_runModelNative(
     JNIEnv *env, jclass cls, jlong nativeTrtContext,
     jfloatArray jinput2d, jfloatArray jinput3d, jint jinput3d_batch_size
 ) {

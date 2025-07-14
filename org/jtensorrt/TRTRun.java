@@ -1,3 +1,5 @@
+package org.jtensorrt;
+
 public class TRTRun {
     static {
         System.loadLibrary("TRTRun");

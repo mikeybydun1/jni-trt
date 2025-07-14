@@ -1,3 +1,5 @@
+package org.jtensorrt;
+
 public class Main {
     public static void main(String[] args)  throws Exception {
         TRTRun trtRun = new TRTRun("model_2p.plan", 32, 12);
