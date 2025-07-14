@@ -7,3 +7,4 @@ OLD/
 *.plan
 *.onnx
 trt_c_api
+jtensorrt.jar
