@@ -7,20 +7,30 @@ public class TRTRun {
     private long nativeTrtContext;
 
     private static native long loadModelPlanNative(
-        String fname, int input3d_max_batch_size, int output_dim3
+        String fname, 
+        String trt_main_square_input_name, String trt_other_squares_input_name, String trt_output_name,
+        int max_square_count, int square_size
     );
+    public TRTRun(
+        String fname, 
+        String trt_main_square_input_name, String trt_other_squares_input_name, String trt_output_name,
+        int max_square_count, int square_size
+    ) {
+        nativeTrtContext = loadModelPlanNative(
+            fname, 
+            trt_main_square_input_name, trt_other_squares_input_name, trt_output_name,
+            max_square_count, square_size
+        );
+    }
+    
     private static native float[] runModelNative(
-        long trt_context, float[] input2d, float[] input3d, int input3d_batch_size
+        long trt_context, float[] main_square, float[] other_squares, int other_squares_count
     );
+    public float[] runModel(float[] main_square, float[] other_squares, int other_squares_count) {
+        return runModelNative(nativeTrtContext, main_square, other_squares, other_squares_count);
+    }
+
     private static native void freeModelPlanNative(long trt_context);
-
-    public TRTRun(String fname, int input3d_max_batch_size, int output_dim3) {
-        nativeTrtContext = loadModelPlanNative(fname, input3d_max_batch_size, output_dim3);
-    }
-
-    public float[] runModel(float[] input2d, float[] input3d, int input3d_batch_size) {
-        return runModelNative(nativeTrtContext, input2d, input3d, input3d_batch_size);
-    }
 
     @Override
     protected void finalize() throws Throwable {

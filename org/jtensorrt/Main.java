@@ -2,19 +2,27 @@ package org.jtensorrt;
 
 public class Main {
     public static void main(String[] args)  throws Exception {
-        TRTRun trtRun = new TRTRun("model_2p.plan", 32, 12);
+        int square_size = 401;
 
-        int input3d_batch_size = 4;
-        float input3d[] = new float[input3d_batch_size * 400 * 400];
-        float input2d[] = new float[400 * 400];
-
-        for (int i = 0; i < input3d.length; i++) {
-            // input3d[i] = (i+1) / 256.0f;
-            input3d[i] = 1.0f;
-        }
-        for (int i = 0; i < input2d.length; i++) {
+        TRTRun trtRun = new TRTRun(
+            "model_2p.plan", 
+            "input2d",
+            "input3d", 
+            "output",
+            32, square_size
+        );        
+        
+        float main_square[] = new float[square_size * square_size];
+        int other_squares_count = 4;
+        float other_squares[] = new float[other_squares_count * square_size * square_size];
+        
+        for (int i = 0; i < main_square.length; i++) {
             // input2d[i] = (i+1) % 256 + 0.3f;
-            input2d[i] = 1.0f;
+            main_square[i] = 1.0f;
+        }
+        for (int i = 0; i < other_squares.length; i++) {
+            // input3d[i] = (i+1) / 256.0f;
+            other_squares[i] = 1.0f;
         }
 
         // Run the model multiple times to test performance
@@ -23,8 +31,8 @@ public class Main {
         float result[] = {};
         long ts = System.nanoTime();
         for (int i = 0; i < iterations; i++) {
-            input2d[0] = i;
-            result = trtRun.runModel(input2d, input3d, input3d_batch_size);
+            main_square[0] = i;
+            result = trtRun.runModel(main_square, other_squares, other_squares_count);
         }
         ts = System.nanoTime() - ts;
 
@@ -32,7 +40,7 @@ public class Main {
         System.out.printf("Time taken for %d iterations: %.3f ms\n",  iterations, ts / 1000000.0);
         System.out.printf("Iters/second: %.3f\n", iterations * 1000000000.0 / ts);
         System.out.printf("Samples/second: %.3f\n",
-            input3d_batch_size * (iterations * 1000000000.0 / ts)
+            other_squares_count * (iterations * 1000000000.0 / ts)
         );
         trtRun = null;
         System.gc();  // TODO remove and verify that freeModelPlan is called

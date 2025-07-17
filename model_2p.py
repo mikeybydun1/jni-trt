@@ -7,9 +7,8 @@ class Model(torch.nn.Module):
     def __init__(self):
         super().__init__()
         self.relu = nn.ReLU()
-        self.ff1 = nn.Linear(400, 1600)
-        self.ff2 = nn.Linear(1600, 400)
-        self.exploder = nn.Parameter(torch.arange(12).reshape(1, 1, -1) / 100.0)
+        self.ff1 = nn.Linear(401, 1600)
+        self.ff2 = nn.Linear(1600, 401)
 
     def forward(self, input2d: Tensor, input3d: Tensor):
         # Example forward pass
@@ -22,9 +21,8 @@ class Model(torch.nn.Module):
             x = x / x.abs().max() /1000
             x = x.mean(dim=0)
             x = x + input2d
-            x = x.unsqueeze(-1)
             
-        return x + self.exploder
+        return x
 
 
 # Expot to onnx
@@ -43,8 +41,8 @@ def export_to_onnx(model, input_tensor, output_path):
     print(f"Model exported to {output_path}")
 
 
-x2d = torch.randint(3, 8, (400, 400), dtype=torch.float32)
-x3d = torch.rand(16, 400, 400, dtype=torch.float32) / 10
+x2d = torch.randint(3, 8, (401, 401), dtype=torch.float32)
+x3d = torch.rand(16, 401, 401, dtype=torch.float32) / 10
 
 model = Model()
 y = model(x2d, x3d)

@@ -49,13 +49,14 @@ std::vector<char> readFile(const std::string& path) {
 
 TrtContext::TrtContext(
         const std::string& engine_path, 
-        const char* input2d_name, const char* input3d_name,
+        const char* main_square_input_name, const char* other_squares_input_name,
         const char* output_name,
-        int width, int height, int intput3d_max_batch_size, int output_dim3_size
+        int width, int height, int max_other_squares_count, int output_dim3_size
 ) 
-:input2d_name(input2d_name), input3d_name(input3d_name), output_name(output_name),
+:main_square_input_name(main_square_input_name), other_squares_input_name(other_squares_input_name), 
+output_name(output_name),
 width(width), height(height), 
-intput3d_max_batch_size(intput3d_max_batch_size), output_dim3_size(output_dim3_size) {
+max_other_squares_count(max_other_squares_count), output_dim3_size(output_dim3_size) {
     std::vector<char> engineData = readFile(engine_path);
     runtime = createInferRuntime(gLogger);
     
@@ -67,12 +68,12 @@ intput3d_max_batch_size(intput3d_max_batch_size), output_dim3_size(output_dim3_s
     
     assertCuda( cudaStreamCreate(&stream) );
     
-    assertCuda( cudaMalloc(&input2d_GPU, width * height * sizeof(float)) ); 
-    assertCuda( cudaMalloc(&input3d_GPU, intput3d_max_batch_size * width * height * sizeof(float)) ); 
+    assertCuda( cudaMalloc(&main_square_GPU, width * height * sizeof(float)) ); 
+    assertCuda( cudaMalloc(&other_squares_GPU, max_other_squares_count * width * height * sizeof(float)) ); 
     assertCuda( cudaMalloc(&output_GPU, width * height * output_dim3_size * sizeof(float)) );
     
-    assert( this -> context -> setInputTensorAddress(input2d_name, this -> input2d_GPU) );
-    assert( this -> context -> setInputTensorAddress(input3d_name, this -> input3d_GPU) );
+    assert( this -> context -> setInputTensorAddress(main_square_input_name, this -> main_square_GPU) );
+    assert( this -> context -> setInputTensorAddress(other_squares_input_name, this -> other_squares_GPU) );
     assert( this -> context -> setOutputTensorAddress(output_name, this -> output_GPU) );
 }
 
@@ -82,20 +83,20 @@ TrtContext::~TrtContext() {
     if (engine) delete engine;
     if (runtime) delete runtime;
     if (stream) cudaStreamDestroy(stream);
-    if (input2d_GPU) cudaFree(input2d_GPU);
-    if (input3d_GPU) cudaFree(input3d_GPU);
+    if (main_square_GPU) cudaFree(main_square_GPU);
+    if (other_squares_GPU) cudaFree(other_squares_GPU);
     if (output_GPU) cudaFree(output_GPU);
 }
 
 
 TrtContext* create_trt_context(
     const std::string& engine_path, 
-    const char* input2d_name, const char* input3d_name,
+    const char* main_square_input_name, const char* other_squares_input_name,
     const char* output_name,
-    int width, int height, int intput3d_batch_size, int output_dim3_size
+    int width, int height, int max_other_squares_count, int output_dim3_size
 ) {
-    return new TrtContext(engine_path, input2d_name, input3d_name, output_name,
-        width, height, intput3d_batch_size, output_dim3_size);
+    return new TrtContext(engine_path, main_square_input_name, other_squares_input_name, output_name,
+        width, height, max_other_squares_count, output_dim3_size);
 }
 
 
@@ -106,25 +107,27 @@ void delete_trt_context(TrtContext *ctx) {
 }
 
 
-void run_inference(
-    TrtContext *ctx, float *input2d_host, float* input3d_host, 
-    float *output_host, int input3d_batch_size
+void run_inference(TrtContext *ctx, float *main_square_host, float* other_squares_host, 
+    float *output_host, int other_squares_count
 ) {
-    assert(input3d_batch_size <= ctx->intput3d_max_batch_size && "Batch size exceeds maximum allowed size");
+    assert(other_squares_count <= ctx->max_other_squares_count && 
+        "other_squares_count size exceeds maximum allowed size");
 
-    int input2d_bytes = ctx->width * ctx->height * sizeof(float);
-    int input3d_bytes = input3d_batch_size * ctx->width * ctx->height * sizeof(float);
+    int main_square_bytes = ctx->width * ctx->height * sizeof(float);
+    int other_squares_bytes = other_squares_count * ctx->width * ctx->height * sizeof(float);
     int output_bytes = ctx->width * ctx->height * ctx->output_dim3_size * sizeof(float);
 
     // Copy inputs to device
-    assertCuda( cudaMemcpyAsync(ctx->input2d_GPU, input2d_host, input2d_bytes, cudaMemcpyHostToDevice, ctx->stream) );
-    assertCuda( cudaMemcpyAsync(ctx->input3d_GPU, input3d_host, input3d_bytes, cudaMemcpyHostToDevice, ctx->stream) );
+    assertCuda( cudaMemcpyAsync(ctx->main_square_GPU, main_square_host, main_square_bytes, 
+        cudaMemcpyHostToDevice, ctx->stream) );
+    assertCuda( cudaMemcpyAsync(ctx->other_squares_GPU, other_squares_host, other_squares_bytes, 
+        cudaMemcpyHostToDevice, ctx->stream) );
     
-    auto input2d_dims = Dims2{ctx->width, ctx->height};
-    auto input3d_dims = Dims3{input3d_batch_size, ctx->width, ctx->height};
+    auto main_square_dims = Dims2{ctx->width, ctx->height};
+    auto other_squares_dims = Dims3{other_squares_count, ctx->width, ctx->height};
 
-    assert( ctx->context->setInputShape(ctx->input2d_name.c_str(), input2d_dims) );
-    assert( ctx->context->setInputShape(ctx->input3d_name.c_str(), input3d_dims) );
+    assert( ctx->context->setInputShape(ctx->main_square_input_name.c_str(), main_square_dims) );
+    assert( ctx->context->setInputShape(ctx->other_squares_input_name.c_str(), other_squares_dims) );
 
     // Run inference (new API)
     ctx->context->enqueueV3(ctx->stream);  
@@ -136,15 +139,27 @@ void run_inference(
     assertCuda( cudaStreamSynchronize(ctx->stream) );
 }
 
-int main() {
-    const std::string enginePath = "model_2p.plan";
-
+int main(int argc, char** argv) {
     const int BATCH = 4;
+    
+    std::string enginePath = "model_2p.plan";
+    int width = 401, height = 401;
+    if (argc > 1) {
+        enginePath = argv[1];
+    } 
+    if (argc > 2) {
+        width = std::stoi(argv[2]);
+        height = width; // Assuming square input
+    } 
+    if (argc > 3) {
+        height = std::stoi(argv[3]);
+    }
+    
     TrtContext *trtContext = create_trt_context(
         enginePath,
         "input2d", "input3d",
         "output",
-        400, 400,
+        width, height,
         32, // max input3d batch size
         12  // output dim3 size
     );

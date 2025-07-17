@@ -18,24 +18,24 @@ struct TrtContext {
     nvinfer1::IExecutionContext *context = nullptr;
     cudaStream_t stream = nullptr;
 
-    std::string input2d_name;
-    std::string input3d_name;
+    std::string main_square_input_name;
+    std::string other_squares_input_name;
     std::string output_name;
 
     int width, height;
-    int intput3d_max_batch_size;
+    int max_other_squares_count;
     int output_dim3_size;
 
-    float *input2d_GPU = nullptr; 
-    float *input3d_GPU = nullptr; 
+    float *main_square_GPU = nullptr; 
+    float *other_squares_GPU = nullptr; 
     float *output_GPU = nullptr;
     
 
     TrtContext(
         const std::string& engine_path, 
-        const char* input2d_name="input2d", const char* input3d_name="input3d",
+        const char* main_square_input_name="input2d", const char* other_squares_input_name="input3d",
         const char* output_name="output",
-        int width=400, int height=400, int intput3d_max_batch_size=32, int output_dim3_size=12
+        int width=401, int height=401, int max_other_squares_count=32, int output_dim3_size=12
     );
 
     ~TrtContext();
@@ -43,14 +43,15 @@ struct TrtContext {
 
 TrtContext* create_trt_context(
         const std::string& engine_path, 
-        const char* input2d_name="input2d", const char* input3d_name="input3d",
+        const char* main_square_input_name="main_square", 
+        const char* other_squares_input_name="other_squares",
         const char* output_name="output",
-        int width=400, int height=400, int intput3d_max_batch_size=32, int output_dim3_size=12
+        int width=401, int height=401, int max_other_squares_count=32, int output_dim3_size=1
 );
 
 void delete_trt_context(TrtContext *ctx);
 
-void run_inference(TrtContext *ctx, float *input2d_host, float* input3d_host, 
-    float *output_host, int input3d_batch_size
+void run_inference(TrtContext *ctx, float *main_square_host, float* other_squares_host, 
+    float *output_host, int other_squares_count
 );
 #endif // TRT_C_API_H
