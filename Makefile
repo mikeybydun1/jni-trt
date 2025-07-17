@@ -1,5 +1,5 @@
 JAVAC = javac
-JAVA_HOME = /usr/lib/jvm/java-21-openjdk-amd64
+JAVA_HOME = /usr/lib/jvm/java-11-openjdk-amd64
 CXX = g++
 CXXFLAGS = -I$(JAVA_HOME)/include -I$(JAVA_HOME)/include/linux
 CXXFLAGS += -I/usr/local/cuda/include
