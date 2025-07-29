@@ -47,6 +47,45 @@ std::vector<char> readFile(const std::string& path) {
 }
 
 
+int size_of_datatype(DataType d) {
+    switch (d) {
+        case DataType::kFLOAT:
+        case DataType::kINT32:
+            return 4;
+        case DataType::kHALF:
+        case DataType::kBF16:
+            return 2;
+        case DataType::kINT8:
+        case DataType::kBOOL:
+        case DataType::kUINT8:
+        case DataType::kFP8:
+            return 1;
+        case DataType::kINT64:
+            return 8;
+        default:
+            throw std::invalid_argument("Unknown or unsupported DataType.");
+    }
+}
+
+const char* get_datatype_name(DataType d) {
+    switch (d) {
+        case DataType::kFLOAT: return "float32";
+        case DataType::kHALF:  return "float16";
+        case DataType::kINT8:  return "int8";
+        case DataType::kINT32: return "int32";
+        case DataType::kBOOL:  return "bool";
+        case DataType::kUINT8: return "uint8";
+        case DataType::kFP8:   return "float8";
+        case DataType::kBF16:  return "bfloat16";
+        case DataType::kINT64: return "int64";
+        case DataType::kINT4:  return "int4";
+        case DataType::kFP4:   return "fp4";
+        default:
+            throw std::invalid_argument("Unknown or unsupported DataType.");
+    }
+}
+
+
 TrtContext::TrtContext(
         const std::string& engine_path, 
         const char* main_square_input_name, const char* other_squares_input_name,
@@ -63,6 +102,16 @@ max_other_squares_count(max_other_squares_count), output_dim3_size(output_dim3_s
     engine = runtime -> deserializeCudaEngine(engineData.data(), engineData.size());
     if (!engine) { throw std::runtime_error("Failed to deserialize TensorRT engine"); }
     
+    int num_io_tensors = engine->getNbIOTensors();
+    for (int i=0; i < num_io_tensors; i++) {
+        const char *io_tensor_name = engine->getIOTensorName(i);
+        bool io_tensor_is_input = (TensorIOMode::kINPUT == engine->getTensorIOMode(io_tensor_name));
+        DataType dtype = engine->getTensorDataType(io_tensor_name);
+
+        std::cout << "*** " << (io_tensor_is_input ? "INPUT " : "OUTPUT") << " tensor " << i
+            << ": [" << get_datatype_name(dtype) << ":" << size_of_datatype(dtype) << "-bytes] "
+            << io_tensor_name << std::endl;
+    }
     context = engine -> createExecutionContext();
     if (!context) { throw std::runtime_error("Failed to create TensorRT execution context"); }
     
